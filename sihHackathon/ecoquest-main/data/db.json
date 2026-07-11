@@ -1,0 +1,45 @@
+{
+  "leaderboard": [],
+  "materials": [
+    {
+      "id": "m1",
+      "title": "Climate Change Basics",
+      "topic": "Climate",
+      "url": "https://climate.nasa.gov/"
+    },
+    {
+      "id": "m2",
+      "title": "Reduce, Reuse, Recycle",
+      "topic": "Waste",
+      "url": "https://www.epa.gov/recycle"
+    },
+    {
+      "id": "m3",
+      "title": "Renewable Energy 101",
+      "topic": "Energy",
+      "url": "https://www.energy.gov/eere/solar/solar-energy-basics"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "c1",
+      "title": "Bring reusable bottle to class",
+      "points": 10
+    },
+    {
+      "id": "c2",
+      "title": "Turn off unused lights for a day",
+      "points": 10
+    },
+    {
+      "id": "c3",
+      "title": "Recycle 5 items this week",
+      "points": 15
+    },
+    {
+      "id": "cksby9",
+      "title": "Plant a tree",
+      "points": 10
+    }
+  ]
+}

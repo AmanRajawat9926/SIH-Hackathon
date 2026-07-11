@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoQuest – Login</title>
+  <style>
+    body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial; background:#0b1220; color:#e6eefc; display:grid; place-items:center; min-height:100svh }
+    .card { width: 92%; max-width: 420px; background: rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:16px }
+    .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap }
+    input[type="text"] { flex:1; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.14); background:#0f1626; color:#e6eefc }
+    .btn { cursor:pointer; padding:10px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.06); color:#e6eefc; font-weight:600 }
+    .btn.primary { background: linear-gradient(135deg, #2f9e44, #12b886); border:none; color:#062315 }
+    .pill { display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,0.16); font-size:12px; background: rgba(255,255,255,0.06) }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Welcome to EcoQuest</h2>
+    <div class="row" style="margin-top:8px">
+      <input id="name" type="text" placeholder="Enter your name" />
+      <button id="login" class="btn primary">Continue</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span class="pill">Select role</span>
+      <button id="roleStudent" class="btn">Student</button>
+      <button id="roleTeacher" class="btn">Teacher</button>
+    </div>
+    <p class="pill" style="margin-top:8px">No password for demo</p>
+  </div>
+
+  <script>
+    const API = 'http://localhost:3001/api';
+    function setRole(r){ localStorage.setItem('ecoquest:role', r) }
+    document.getElementById('roleStudent').onclick = ()=> setRole('student');
+    document.getElementById('roleTeacher').onclick = ()=> setRole('teacher');
+    document.getElementById('login').onclick = async ()=>{
+      const name = document.getElementById('name').value.trim();
+      const role = localStorage.getItem('ecoquest:role');
+      if (!name) return alert('Enter name');
+      if (!role) return alert('Select role');
+      try {
+        const res = await fetch(API + '/users', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name }) });
+        const u = await res.json();
+        localStorage.setItem('ecoquest:name', u.name || name);
+        localStorage.setItem('ecoquest:userId', u.id || '');
+      } catch {}
+      location.href = role === 'teacher' ? 'teacher.html' : 'client.html';
+    };
+  </script>
+</body>
+</html>
+
+

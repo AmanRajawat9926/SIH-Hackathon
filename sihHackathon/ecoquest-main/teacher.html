@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoQuest – Teacher Dashboard</title>
+  <style>
+    body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial; background:#0b1220; color:#e6eefc }
+    .container { max-width: 1100px; margin: 0 auto; padding: 24px }
+    h1 { margin: 0 0 12px 0; font-size: 22px }
+    .row { display:flex; gap:12px; align-items:center; flex-wrap: wrap }
+    .card { background: rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:14px }
+    .grid { display:grid; grid-template-columns: 1fr; gap:14px }
+    @media(min-width: 960px){ .grid{ grid-template-columns: 1fr 1fr } }
+    input[type="text"] { padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.14); background:#0f1626; color:#e6eefc; min-width: 220px }
+    .btn { cursor:pointer; padding:10px 14px; border-radius:10px; border:1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.06); color: #e6eefc; font-weight:600 }
+    .btn.primary { background: linear-gradient(135deg, #2f9e44, #12b886); border: none; color:#062315 }
+    table { width:100%; border-collapse: collapse }
+    th, td { padding:10px; border-bottom:1px solid rgba(255,255,255,0.08); text-align:left }
+    .muted { color:#8aa0c8 }
+    .right { text-align:right }
+    .pill { display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,0.16); font-size: 12px; background: rgba(255,255,255,0.06) }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="row" style="justify-content:space-between">
+      <h1>Teacher Dashboard</h1>
+      <div class="row">
+        <input id="apiKey" type="text" placeholder="Enter teacher API key" />
+        <button id="loadBtn" class="btn primary">Load Students</button>
+        <a id="exportLink" class="btn" href="#" target="_blank">Export CSV</a>
+        <a class="btn" href="client.html">Back to Student</a>
+      </div>
+    </div>
+    <div class="grid">
+      <section class="card">
+        <div class="row" style="justify-content:space-between"><strong>Students</strong><span class="muted" id="count"></span></div>
+        <table id="students"></table>
+      </section>
+      <section class="card">
+        <strong>Details</strong>
+        <div id="details" class="muted" style="margin-top:8px">Select a student</div>
+        <div style="margin-top:10px"><strong>Recent Submissions</strong></div>
+        <table id="subs"></table>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:3001/api';
+    const studentsEl = document.getElementById('students');
+    const subsEl = document.getElementById('subs');
+    const detailsEl = document.getElementById('details');
+    const countEl = document.getElementById('count');
+    const apiKeyEl = document.getElementById('apiKey');
+    const exportLink = document.getElementById('exportLink');
+
+    function setExportHref(){
+      const key = apiKeyEl.value.trim();
+      exportLink.href = `${API_BASE}/teacher/export.csv?key=${encodeURIComponent(key)}`;
+    }
+
+    async function loadStudents(){
+      const key = apiKeyEl.value.trim();
+      if (!key) return alert('Enter API key');
+      localStorage.setItem('ecoquest:teacherKey', key);
+      setExportHref();
+      const res = await fetch(`${API_BASE}/teacher/students`, { headers: { 'x-api-key': key }});
+      if (!res.ok) return alert('Failed: ' + res.status);
+      const rows = await res.json();
+      renderStudents(rows);
+    }
+
+    function renderStudents(rows){
+      countEl.textContent = rows.length + ' students';
+      studentsEl.innerHTML = '';
+      const head = document.createElement('tr');
+      head.innerHTML = '<th>Name</th><th class="right">Points</th><th class="right">Streak</th><th>Last activity</th>';
+      studentsEl.appendChild(head);
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><a href="#" data-id="${r.id}">${r.name}</a></td><td class="right">${r.points}</td><td class="right">${r.streak||0}</td><td>${r.lastActivity||''}</td>`;
+        tr.querySelector('a').onclick = (e)=>{ e.preventDefault(); loadDetail(r.id) };
+        studentsEl.appendChild(tr);
+      });
+    }
+
+    async function loadDetail(id){
+      const key = apiKeyEl.value.trim();
+      const res = await fetch(`${API_BASE}/teacher/students/${id}`, { headers: { 'x-api-key': key }});
+      if (!res.ok) return alert('Failed: ' + res.status);
+      const data = await res.json();
+      const u = data.user;
+      detailsEl.classList.remove('muted');
+      detailsEl.innerHTML = `<div class="pill">${u.name}</div> <span class="pill">Points: ${u.points}</span> <span class="pill">Streak: ${u.streak||0}</span> <span class="pill">Last: ${u.lastActivity||''}</span>`;
+      renderSubs(data.submissions || []);
+    }
+
+    function renderSubs(rows){
+      subsEl.innerHTML = '';
+      const head = document.createElement('tr');
+      head.innerHTML = '<th>Challenge</th><th>Points</th><th>Day</th><th>Week</th><th>At</th>';
+      subsEl.appendChild(head);
+      rows.forEach(s => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${s.challengeId}</td><td>${s.points}</td><td>${s.day||''}</td><td>${s.week||''}</td><td>${new Date(s.at||s.createdAt||'').toLocaleString()}</td>`;
+        subsEl.appendChild(tr);
+      });
+    }
+
+    document.getElementById('loadBtn').onclick = loadStudents;
+    apiKeyEl.value = localStorage.getItem('ecoquest:teacherKey') || '';
+    if (apiKeyEl.value) setExportHref();
+  </script>
+</body>
+</html>
+
+

@@ -1,0 +1,38 @@
+{
+  "leaderboard": [
+    {
+      "name": "tarun",
+      "points": 15,
+      "at": 1756898047609
+    },
+    {
+      "name": "tarun123456",
+      "className": "8",
+      "points": 40,
+      "at": 1756899918586
+    },
+    {
+      "name": "tarun123456",
+      "className": "8",
+      "points": 40,
+      "at": 1756899927175
+    }
+  ],
+  "challenges": [
+    {
+      "id": "c1",
+      "title": "Bring reusable bottle to class",
+      "points": 10
+    },
+    {
+      "id": "c2",
+      "title": "Turn off unused lights for a day",
+      "points": 10
+    },
+    {
+      "id": "c3",
+      "title": "Recycle 5 items this week",
+      "points": 15
+    }
+  ]
+}
